@@ -1,16 +1,28 @@
 Livros = []
 Emprestados = []
 
-# Função para funcionar cada botão.
 def funcao_cadastrar():
     nome_livro = entrada_cadastro.get()
-    Livros.append(nome_livro)
-    print("Livro cadastrado:", nome_livro)
-    print("Livros disponíveis:", Livros)
+    if nome_livro == "":
+        print("Erro: digite um nome de livro.")
+    else:
+        Livros.append(nome_livro)
+        print("Livro cadastrado:", nome_livro)
+        print("Livros disponíveis:", Livros)
+
 
 def funcao_Registrar():
     nome_livro = entrada_registrar.get()
-    if nome_livro in Livros:
+
+    i = 0
+    encontrado = False
+    while i < len(Livros):
+        if Livros[i] == nome_livro:
+            encontrado = True
+            break
+        i += 1
+
+    if encontrado:
         Livros.remove(nome_livro)
         Emprestados.append(nome_livro)
         print("Empréstimo registrado:", nome_livro)
@@ -20,30 +32,80 @@ def funcao_Registrar():
 
 def funcao_Devolver():
     nome_livro = entrada_devolver.get()
-    if nome_livro in Emprestados:
+
+    i = 0
+    encontrado = False
+    while i < len(Emprestados):
+        if Emprestados[i] == nome_livro:
+            encontrado = True
+            break
+        i += 1
+
+    if encontrado:
         Emprestados.remove(nome_livro)
         Livros.append(nome_livro)
         print("Devolução registrada:", nome_livro)
     else:
         print("Erro: livro não está emprestado.")
 
+
 def funcao_Listar():
-    print("Livros disponíveis:", Livros)
-    print("Livros emprestados:", Emprestados)
+    janela_lista = tk.Toplevel(janela)
+    janela_lista.title("Lista de Livros")
+    janela_lista.geometry("400x400")
+
+    titulo_lista = tk.Label(janela_lista, text="Lista de Livros", font=("Arial", 14, "bold"))
+    titulo_lista.pack(pady=10)
+
+    i = 0
+    while i < len(Livros):
+        tk.Label(janela_lista, text=f"{Livros[i]} - Disponível").pack()
+        i += 1
+
+    i = 0
+    while i < len(Emprestados):
+        tk.Label(janela_lista, text=f"{Emprestados[i]} - Emprestado").pack()
+        i += 1
+
 
 def funcao_Buscar():
     nome_livro = entrada_buscar.get()
 
-    if nome_livro in Livros:
+    i = 0
+    status = "indisponivel"
+    while i < len(Livros):
+        if Livros[i] == nome_livro:
+            status = "disponivel"
+            break
+        i += 1
+
+    if status != "disponivel":
+        i = 0
+        while i < len(Emprestados):
+            if Emprestados[i] == nome_livro:
+                status = "emprestado"
+                break
+            i += 1
+
+    if status == "disponivel":
         print(f"'{nome_livro}' está disponível na biblioteca.")
-    elif nome_livro in Emprestados:
+    elif status == "emprestado":
         print(f"'{nome_livro}' está emprestado no momento.")
     else:
         print(f"'{nome_livro}' está indisponível na nossa biblioteca.")
 
 
 def funcao_Ordenarlistagem():
-    Livros.sort()
+    # Ordenação manual (bubble sort simples) usando while, em vez de .sort()
+    n = len(Livros)
+    i = 0
+    while i < n:
+        j = 0
+        while j < n - i - 1:
+            if Livros[j] > Livros[j + 1]:
+                Livros[j], Livros[j + 1] = Livros[j + 1], Livros[j]
+            j += 1
+        i += 1
     print("Livros ordenados:", Livros)
 
 
