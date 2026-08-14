@@ -226,80 +226,128 @@ def ao_fechar():
     salvar_livros(Livros, ARQUIVO_LIVROS)
     janela.destroy()
 
+COR_FUNDO = "#EAF2F8"        # fundo geral das janelas
+COR_FUNDO_CARTAO = "#FFFFFF"  # fundo dos campos de entrada
+COR_TITULO = "#154360"       # azul bem escuro, usado no título
+COR_TEXTO = "#1B2631"        # cor do texto dos labels
+COR_BORDA_ENTRADA = "#AED6F1"  # azul claro, borda dos campos
+COR_BOTAO = "#2E86C1"        # azul principal dos botões de ação
+COR_BOTAO_HOVER = "#21618C"  # azul mais escuro ao clicar
+COR_BOTAO_TEXTO = "#FFFFFF"
+COR_SAIR = "#5D6D7E"         # cinza-azulado para o botão Sair (ação diferente)
+COR_SAIR_HOVER = "#48545F"
+ 
+FONTE_LABEL = ("Arial", 10)
+FONTE_BOTAO = ("Arial", 10, "bold")
+
+
+def criar_label(pai, texto, **kwargs):
+    """Cria um Label já com o estilo padrão do sistema (evita repetir
+    as mesmas opções de cor/fonte em cada Label criado)."""
+    return tk.Label(pai, text=texto, bg=COR_FUNDO, fg=COR_TEXTO, font=FONTE_LABEL, **kwargs)
+ 
+ 
+def criar_entrada(pai, **kwargs):
+    """Cria um Entry já com o estilo padrão do sistema."""
+    return tk.Entry(
+        pai, bg=COR_FUNDO_CARTAO, fg=COR_TEXTO,
+        relief="flat", highlightthickness=1,
+        highlightbackground=COR_BORDA_ENTRADA, highlightcolor=COR_BOTAO,
+        **kwargs
+    )
+ 
+ 
+def criar_botao(pai, texto, comando, cor=COR_BOTAO, cor_hover=COR_BOTAO_HOVER, **kwargs):
+    """Cria um Button já com o estilo padrão do sistema (cor azul por
+    padrão; o botão Sair usa uma cor diferente para se destacar)."""
+    return tk.Button(
+        pai, text=texto, command=comando, font=FONTE_BOTAO,
+        bg=cor, fg=COR_BOTAO_TEXTO, activebackground=cor_hover,
+        activeforeground=COR_BOTAO_TEXTO, relief="flat",
+        cursor="hand2", padx=8, pady=4, **kwargs
+    )
+
+
 # MONTAGEM DA INTERFACE GRÁFICA
 
 janela = tk.Tk()
 janela.title("Conheciteca")
 janela.geometry("820x500")
+janela.configure(bg=COR_FUNDO)
 janela.grid_columnconfigure(0, weight=1)
 janela.grid_columnconfigure(1, weight=1)
 janela.protocol("WM_DELETE_WINDOW", ao_fechar)  # salva o arquivo ao clicar no X
-
-titulo = tk.Label(janela, text="Conheciteca", font=("Arial", 20, "bold"))
+ 
+titulo = tk.Label(janela, text="Conheciteca", font=("Arial", 20, "bold"), bg=COR_FUNDO, fg=COR_TITULO)
 titulo.grid(row=0, column=0, columnspan=3, pady=10)
-
+ 
 # --- Cadastro de livro ---
-label_titulo = tk.Label(janela, text="Título do Livro:")
+label_titulo = criar_label(janela, "Título do Livro:")
 label_titulo.grid(row=1, column=0, sticky="e")
-entrada_titulo = tk.Entry(janela)
+entrada_titulo = criar_entrada(janela)
 entrada_titulo.grid(row=1, column=1)
-
-label_autor = tk.Label(janela, text="Autor:")
+ 
+label_autor = criar_label(janela, "Autor:")
 label_autor.grid(row=2, column=0, sticky="e")
-entrada_autor = tk.Entry(janela)
+entrada_autor = criar_entrada(janela)
 entrada_autor.grid(row=2, column=1)
-
-label_ano = tk.Label(janela, text="Ano de Publicação:")
+ 
+label_ano = criar_label(janela, "Ano de Publicação:")
 label_ano.grid(row=3, column=0, sticky="e")
-entrada_ano = tk.Entry(janela)
+entrada_ano = criar_entrada(janela)
 entrada_ano.grid(row=3, column=1)
-
-label_isbn = tk.Label(janela, text="Código ISBN:")
+ 
+label_isbn = criar_label(janela, "Código ISBN:")
 label_isbn.grid(row=4, column=0, sticky="e")
-entrada_isbn = tk.Entry(janela)
+entrada_isbn = criar_entrada(janela)
 entrada_isbn.grid(row=4, column=1)
-
-botao_cadastrar = tk.Button(janela, text="Cadastrar", command=ao_cadastrar, width=14)
+ 
+botao_cadastrar = criar_botao(janela, "Cadastrar", ao_cadastrar, width=14)
 botao_cadastrar.grid(row=1, column=2, rowspan=4, padx=10)
-
+ 
 # --- Empréstimo ---
-label_registrar = tk.Label(janela, text="Registrar empréstimo (título):")
+label_registrar = criar_label(janela, "Registrar empréstimo (título):")
 label_registrar.grid(row=5, column=0, sticky="e")
-entrada_registrar = tk.Entry(janela)
+entrada_registrar = criar_entrada(janela)
 entrada_registrar.grid(row=5, column=1)
-botao_emprestar = tk.Button(janela, text="Emprestar", command=ao_emprestar, width=14)
+botao_emprestar = criar_botao(janela, "Emprestar", ao_emprestar, width=14)
 botao_emprestar.grid(row=5, column=2)
-
+ 
 # --- Devolução ---
-label_devolver = tk.Label(janela, text="Registrar devolução (título):")
+label_devolver = criar_label(janela, "Registrar devolução (título):")
 label_devolver.grid(row=6, column=0, sticky="e")
-entrada_devolver = tk.Entry(janela)
+entrada_devolver = criar_entrada(janela)
 entrada_devolver.grid(row=6, column=1)
-botao_devolver = tk.Button(janela, text="Devolver", command=ao_devolver, width=14)
+botao_devolver = criar_botao(janela, "Devolver", ao_devolver, width=14)
 botao_devolver.grid(row=6, column=2)
-
+ 
 # --- Busca (por título ou autor) ---
-label_buscar = tk.Label(janela, text="Buscar (título ou autor):")
+label_buscar = criar_label(janela, "Buscar (título ou autor):")
 label_buscar.grid(row=7, column=0, sticky="e")
-entrada_buscar = tk.Entry(janela)
+entrada_buscar = criar_entrada(janela)
 entrada_buscar.grid(row=7, column=1)
-botao_buscar = tk.Button(janela, text="Buscar", command=ao_buscar, width=14)
+botao_buscar = criar_botao(janela, "Buscar", ao_buscar, width=14)
 botao_buscar.grid(row=7, column=2)
-
+ 
 # --- Ordenação ---
-label_ordenar = tk.Label(janela, text="Ordenar por:")
+label_ordenar = criar_label(janela, "Ordenar por:")
 label_ordenar.grid(row=8, column=0, sticky="e")
 variavel_criterio = tk.StringVar(value="titulo")
 menu_criterio = tk.OptionMenu(janela, variavel_criterio, "titulo", "autor", "ano")
+menu_criterio.configure(
+    bg=COR_FUNDO_CARTAO, fg=COR_TEXTO, activebackground=COR_BORDA_ENTRADA,
+    highlightthickness=1, highlightbackground=COR_BORDA_ENTRADA, relief="flat"
+)
+menu_criterio["menu"].configure(bg=COR_FUNDO_CARTAO, fg=COR_TEXTO)
 menu_criterio.grid(row=8, column=1, sticky="w")
-botao_ordenar = tk.Button(janela, text="Ordenar", command=ao_ordenar, width=14)
+botao_ordenar = criar_botao(janela, "Ordenar", ao_ordenar, width=14)
 botao_ordenar.grid(row=8, column=2)
-
+ 
 # --- Ações gerais ---
-botao_listar = tk.Button(janela, text="Listar Todos", command=ao_listar, width=14)
+botao_listar = criar_botao(janela, "Listar Todos", ao_listar, width=14)
 botao_listar.grid(row=9, column=0, pady=15)
-
-botao_sair = tk.Button(janela, text="Sair", command=ao_fechar, width=14)
+ 
+botao_sair = criar_botao(janela, "Sair", ao_fechar, cor=COR_SAIR, cor_hover=COR_SAIR_HOVER, width=14)
 botao_sair.grid(row=9, column=2, pady=15)
-
+ 
 janela.mainloop()
