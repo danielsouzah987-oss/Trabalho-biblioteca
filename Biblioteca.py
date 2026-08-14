@@ -115,13 +115,29 @@ def ordenar_livros(lista_livros, criterio):
     critério informado for inválido, ordena por título por padrão."""
     if criterio not in ("titulo", "autor", "ano"):
         criterio = "titulo"
-
+ 
     if criterio == "ano":
         # o ano é guardado como texto no dicionário; convertemos para
         # número apenas na hora de comparar, sem alterar o dado original
         return sorted(lista_livros, key=lambda l: int(l["ano"]) if l["ano"].isdigit() else 0)
-
+ 
     return sorted(lista_livros, key=lambda l: l[criterio].lower())
+
+def isbn_ja_cadastrado(lista_livros, isbn):
+    """Verifica se já existe algum livro no acervo com o mesmo ISBN.
+    Retorna True se o ISBN já estiver em uso, False caso contrário."""
+    isbn = isbn.strip()
+    return any(livro["isbn"] == isbn for livro in lista_livros)
+ 
+ 
+def contar_livros(lista_livros):
+    """Conta quantos livros existem ao todo, quantos estão disponíveis
+    e quantos estão emprestados. Retorna uma tupla
+    (total, disponiveis, emprestados)."""
+    total = len(lista_livros)
+    disponiveis = sum(1 for livro in lista_livros if livro["status"] == "disponível")
+    emprestados = total - disponiveis
+    return total, disponiveis, emprestados
 
 
 # ESTADO GLOBAL DA APLICAÇÃO
@@ -225,6 +241,15 @@ def ao_fechar():
     a janela principal, mesmo que o usuário feche pelo X."""
     salvar_livros(Livros, ARQUIVO_LIVROS)
     janela.destroy()
+
+def atualizar_contador():
+    """Atualiza o texto do rodapé com o total de livros e quantos
+    estão disponíveis/emprestados no momento. Chamada sempre que o
+    acervo muda (cadastro, empréstimo, devolução)."""
+    total, disponiveis, emprestados = contar_livros(Livros)
+    label_contador.config(
+        text=f"{total} livro(s) no total   •   {disponiveis} disponível(is)   •   {emprestados} emprestado(s)"
+    )
 
 COR_FUNDO = "#EAF2F8"        # fundo geral das janelas
 COR_FUNDO_CARTAO = "#FFFFFF"  # fundo dos campos de entrada
@@ -349,5 +374,18 @@ botao_listar.grid(row=9, column=0, pady=15)
  
 botao_sair = criar_botao(janela, "Sair", ao_fechar, cor=COR_SAIR, cor_hover=COR_SAIR_HOVER, width=14)
 botao_sair.grid(row=9, column=2, pady=15)
+
+# --- Rodapé com estatísticas do acervo ---
+label_contador = tk.Label(janela, text="", bg=COR_FUNDO, fg=COR_TITULO, font=("Arial", 10, "bold"))
+label_contador.grid(row=10, column=0, columnspan=3, pady=(0, 10))
+atualizar_contador()  # preenche o rodapé com os dados carregados do arquivo
+ 
+# --- Atalhos de teclado: pressionar Enter equivale a clicar no botão ---
+for campo_cadastro in (entrada_titulo, entrada_autor, entrada_ano, entrada_isbn):
+    campo_cadastro.bind("<Return>", lambda evento: ao_cadastrar())
+entrada_registrar.bind("<Return>", lambda evento: ao_emprestar())
+entrada_devolver.bind("<Return>", lambda evento: ao_devolver())
+entrada_buscar.bind("<Return>", lambda evento: ao_buscar())
+
  
 janela.mainloop()
